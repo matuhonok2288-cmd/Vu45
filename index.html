@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ВУ-45</title>
+<meta name="claude:search" content="Мобильное приложение для расчёта справки ВУ-45 об обеспечении поезда тормозами. Вводишь группы вагонов, колодки, режимы, вес и уклон, и оно считает требуемое и фактическое нажатие, ручные тормоза и допустимую скорость. Вкладки ввода, расчёта по формулам, готовой справки и таблиц норм.">
+
+<meta name="description" content="Расчёт справки ВУ-45: тормозное нажатие, ручные тормоза, допустимая скорость грузового поезда.">
+<meta name="theme-color" content="#1b2a31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ВУ-45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1417);--ink:light-dark(#141a1e,#e9eef0);--mute:light-dark(#56636b,#9aa8b0);
+--line:light-dark(#d9e0e4,#2a343a);--panel:light-dark(#f2f5f6,#171e22);
+--top:#1b2a31;--ok:#13824a;--bad:#d52b1e;--warn:#b26a00;--acc:#e8a317;
+--hl:light-dark(#fff3d6,#3a2c0c)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"SF Pro Text",Roboto,"Segoe UI",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--top);color:#eef4f6;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));flex:none}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;max-width:900px;margin:0 auto}
+h1{font-size:20px;margin:0;font-weight:800}
+.hrow small{color:#b8c7ce;font-size:13px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px auto 0;max-width:900px}
+.chip{border-radius:10px;padding:7px 8px;background:#24363f;text-align:center}
+.chip .k{font-size:12px;color:#b8c7ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .v{font-size:17px;font-weight:800;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.ok{background:var(--ok)}.chip.bad{background:var(--bad)}.chip.ok .k,.chip.bad .k{color:#fff;opacity:.85}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+.view{max-width:900px;margin:0 auto}
+.view[hidden]{display:none}
+h2{font-size:20px;margin:6px 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:46px;width:100%;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink);margin:8px 0;padding:10px 12px;background:var(--panel);border-radius:10px}
+.chk input{width:24px;min-height:24px;height:24px;flex:none;margin:0;appearance:auto;-webkit-appearance:checkbox}
+button{font:inherit;font-size:15px;font-weight:600;border-radius:10px;min-height:46px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--top);color:#fff;border-color:var(--top)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.row button{flex:1 1 auto}
+.grp{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.grp .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.grp .gh b{font-size:16px}
+.grp .gh span{font-weight:800;font-variant-numeric:tabular-nums}
+.grp .fields{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+@media(min-width:620px){.grp .fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grp.off{opacity:.7;border-style:dashed}
+.del{min-height:38px;padding:4px 12px;font-size:14px}
+.f{margin:0 0 14px}
+.f>b{display:block;font-size:15px}
+.f .note{margin:2px 0}
+.f code{display:block;font:inherit;font-size:15px;background:var(--panel);border-radius:10px;padding:9px 11px;margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.good{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}.wn{color:var(--warn);font-weight:600}
+.note{font-size:14px;color:var(--mute)}
+pre{white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);border-radius:10px;padding:12px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;margin-bottom:18px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.on,tr.on td{background:var(--hl);font-weight:700}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;border-radius:0;background:none;min-height:56px;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page] svg{stroke:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow"><h1>Справка ВУ-45</h1><small id="trainLbl"></small></div>
+  <div class="strip" id="strip"></div>
+</header>
+
+<main>
+  <section class="view" id="v-input">
+    <h2>Поезд</h2>
+    <div class="fields">
+      <div><label for="num">Номер поезда</label><input id="num" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="vmax">Vmax, км/ч</label><input id="vmax" type="number" inputmode="numeric" min="0" step="5"></div>
+      <div><label for="norm">Норма n, тс на 100 т</label>
+        <select id="norm"><option value="33">33 — гружёный грузовой</option><option value="custom">Своя норма</option></select></div>
+      <div id="customWrap" hidden><label for="normc">Своя норма</label><input id="normc" type="number" inputmode="decimal" step="0.5" min="0"></div>
+      <div><label for="slope">Самый крутой уклон</label><select id="slope"></select></div>
+      <div><label for="vmin">Минимум табл. III.2</label><input id="vmin" type="number" inputmode="decimal" step="0.5" min="0" placeholder="не задан"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="roads"> По двум и более дорогам — ручных не меньше 0,6 оси на 100 т (п. 45)</label>
+    <label class="chk"><input type="checkbox" id="p31"> Есть вагоны с нагрузкой более 21 тс на колёсную пару, все автотормоза включены (п. 31)</label>
+
+    <h2 style="margin-top:22px">Группы вагонов</h2>
+    <p class="note">Группа — вагоны с одинаковыми колодками и режимом. Вес — общий вес группы. Локомотив не вносится.</p>
+    <div id="groups"></div>
+    <div class="row">
+      <button id="add" class="pri">+ Группа</button>
+      <button id="undo">Отменить</button>
+      <button id="sample">Пример</button>
+      <button id="clear">Очистить</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-calc" hidden>
+    <h2>Расчёт по формулам</h2>
+    <div id="calc"></div>
+  </section>
+
+  <section class="view" id="v-out" hidden>
+    <h2>Справка</h2>
+    <pre id="out"></pre>
+    <div class="row"><button id="copy" class="pri">Копировать</button><button id="share">Отправить</button></div>
+    <p class="note">Учебный расчёт. Официальную справку заполняет осмотрщик-автоматчик.</p>
+  </section>
+
+  <section class="view" id="v-tab" hidden>
+    <h2>Нажатие на ось, тс</h2>
+    <p class="note">Табл. III.3, в пересчёте на чугунные колодки, 4-осные грузовые вагоны.</p>
+    <table id="ktab"><thead><tr><th>Режим</th><th>Чугунные</th><th>Композиц.</th></tr></thead><tbody></tbody></table>
+    <h2>Ручные тормоза на 100 т</h2>
+    <p class="note">Табл. III.4, по крутизне уклона.</p>
+    <table id="rtab"><thead><tr><th>Уклон</th><th>м на 1 км</th><th>Осей на 100 т</th></tr></thead><tbody></tbody></table>
+    <h2>Формулы</h2>
+    <pre>Нужно = Q ÷ 100 × n
+Есть  = Σ (вагоны × оси × K)
+Хватает, если Есть ≥ Нужно
+Ф₁₀₀ = Есть ÷ Q × 100
+Δ = n − Ф₁₀₀
+V = Vmax − 2 × Δ → вниз до кратного 5
+%К = вагоны К на среднем ÷ все × 100
+  ≥50% → 32 · ≥75% → 31 · 100% → 30
+Ручных осей = Q ÷ 100 × r → вверх</pre>
+    <p class="note" style="margin-top:14px">Нормы: «Правила технического обслуживания тормозного оборудования и управления тормозами железнодорожного подвижного состава» (протокол № 60 от 6–7 мая 2014 г.), Приложение 2: табл. III.3, III.4, пп. 29, 31, 35, 45, 46. Сверяйтесь с действующей редакцией и местными приказами.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-v="input" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Ввод</button>
+  <button data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2M16 11v7"/></svg>Расчёт</button>
+  <button data-v="out"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>Справка</button>
+  <button data-v="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></svg>Таблицы</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const K={chug:{gr:7,sr:5,por:3.5},comp:{gr:8.5,sr:7,por:3.5}};
+const MODE={gr:'Гружёный',sr:'Средний',por:'Порожний'};
+const SHOE={chug:'Чугунные',comp:'Композиционные'};
+const SLOPES=[[0,0.4],[0.002,0.4],[0.004,0.4],[0.006,0.4],[0.008,0.6],[0.010,0.8],[0.012,1.0],[0.014,1.2],[0.016,1.4],[0.018,1.6],[0.020,1.8]];
+const KEY='vu45-calc-v1',VKEY='vu45-view';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>{if(!isFinite(x))return '—';const r=Math.round(x*10**d)/10**d;return r.toLocaleString('ru-RU',{maximumFractionDigits:d})};
+const sl3=x=>x.toFixed(3).replace('.',',');
+const sample=()=>({num:'2401',norm:'33',normc:'',vmax:'90',slope:'5',vmin:'',roads:true,p31:false,groups:[
+  {n:40,ax:4,shoe:'comp',mode:'gr',on:true,w:3400,hb:8},
+  {n:18,ax:4,shoe:'chug',mode:'gr',on:true,w:1450,hb:4},
+  {n:2,ax:4,shoe:'comp',mode:'gr',on:false,w:150,hb:0}]});
+let S,hist=[];
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.groups))S=sample();
+
+$('slope').innerHTML=SLOPES.map((s,i)=>`<option value="${i}">${sl3(s[0])} (${Math.round(s[0]*1000)} м/км)</option>`).join('');
+$('ktab').tBodies[0].innerHTML=Object.keys(MODE).map(m=>`<tr><td>${MODE[m]}</td><td data-k="chug-${m}">${fmt(K.chug[m])} · ваг. ${fmt(K.chug[m]*4)}</td><td data-k="comp-${m}">${fmt(K.comp[m])} · ваг. ${fmt(K.comp[m]*4)}</td></tr>`).join('');
+$('rtab').tBodies[0].innerHTML=SLOPES.map((s,i)=>`<tr data-i="${i}"><td>${sl3(s[0])}</td><td>${Math.round(s[0]*1000)}</td><td>${fmt(s[1])}</td></tr>`).join('');
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>50)hist.shift()};
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2000)};
+
+function show(v){
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelector('main').scrollTop=0;
+  try{localStorage.setItem(VKEY,v)}catch(e){}
+}
+
+function fillTop(){
+  for(const id of ['num','normc','vmax','vmin'])$(id).value=S[id]??'';
+  $('norm').value=S.norm==='custom'?'custom':'33';
+  $('customWrap').hidden=S.norm!=='custom';
+  $('slope').value=S.slope;$('roads').checked=!!S.roads;$('p31').checked=!!S.p31;
+}
+function drawGroups(){
+  const opt=(o,v)=>Object.keys(o).map(k=>`<option value="${k}"${k===v?' selected':''}>${o[k]}</option>`).join('');
+  $('groups').innerHTML=S.groups.map((g,i)=>`<div class="grp${g.on?'':' off'}" data-i="${i}">
+    <div class="gh"><b>Группа ${i+1}</b><span data-out="${i}"></span><button class="del" data-del="${i}">Удалить</button></div>
+    <div class="fields">
+      <div><label for="g${i}n">Вагонов</label><input type="number" inputmode="numeric" min="0" data-f="n" id="g${i}n" value="${+g.n||0}"></div>
+      <div><label for="g${i}w">Вес группы, т</label><input type="number" inputmode="numeric" min="0" data-f="w" id="g${i}w" value="${+g.w||0}"></div>
+      <div><label for="g${i}s">Колодки</label><select data-f="shoe" id="g${i}s">${opt(SHOE,g.shoe)}</select></div>
+      <div><label for="g${i}m">Режим</label><select data-f="mode" id="g${i}m">${opt(MODE,g.mode)}</select></div>
+      <div><label for="g${i}o">Автотормоз</label><select data-f="on" id="g${i}o"><option value="1"${g.on?' selected':''}>Включён</option><option value="0"${g.on?'':' selected'}>Выключен</option></select></div>
+      <div><label for="g${i}ax">Осей у вагона</label><input type="number" inputmode="numeric" min="1" max="8" data-f="ax" id="g${i}ax" value="${+g.ax||4}"></div>
+      <div><label for="g${i}h">С ручным тормозом</label><input type="number" inputmode="numeric" min="0" data-f="hb" id="g${i}h" value="${+g.hb||0}"></div>
+    </div></div>`).join('')||'<p class="note">Групп нет. Нажмите «+ Группа».</p>';
+}
+
+function compute(){
+  const G=S.groups.map(g=>({...g,n:Math.max(0,+g.n||0),ax:Math.max(1,+g.ax||4),w:Math.max(0,+g.w||0),hb:Math.max(0,+g.hb||0)}));
+  const Q=G.reduce((a,g)=>a+g.w,0);
+  const wag=G.reduce((a,g)=>a+g.n,0);
+  const axles=G.reduce((a,g)=>a+g.n*g.ax,0);
+  const per=G.map(g=>g.on?g.n*g.ax*K[g.shoe][g.mode]:0);
+  const have=per.reduce((a,b)=>a+b,0);
+  const compSr=G.reduce((a,g)=>a+(g.shoe==='comp'&&g.mode==='sr'?g.n:0),0);
+  const allOn=G.every(g=>g.on||g.n===0);
+  const pK=wag?compSr/wag*100:0;
+  const base=S.norm==='custom'?(+S.normc||0):33;
+  let n=base,p31=null,vcap=Infinity;
+  if(S.p31&&S.norm!=='custom'){
+    const lvl=pK>=100?30:pK>=75?31:pK>=50?32:null;
+    p31={lvl,allOn};
+    if(lvl&&allOn){n=lvl;vcap=80}
+  }
+  const need=Q/100*n;
+  const f100=Q?have/Q*100:0;
+  const ok=Q>0&&have>=need;
+  const vlim=Math.min(+S.vmax||0,vcap);
+  const d=Math.max(0,n-f100);
+  let v=null,vNote='',vBan=false;
+  if(!ok&&Q>0){
+    v=Math.floor((vlim-2*d)/5)*5;
+    const vmin=S.vmin===''||S.vmin==null?null:+S.vmin;
+    if(vmin!=null&&f100<vmin){vNote='ниже минимума табл. III.2 — отправлять нельзя';vBan=true}
+    else if(v<=0){vNote='скорость не получается — отправлять нельзя';vBan=true}
+    else if(vmin==null)vNote='допустимо, только если нажатие не ниже минимума табл. III.2';
+  }
+  const sl=SLOPES[+S.slope]||SLOPES[0];
+  let r=sl[1];const rMin=S.roads&&r<0.6;if(rMin)r=0.6;
+  const hbNeedRaw=Q/100*r;const hbNeed=Math.ceil(hbNeedRaw-1e-9);
+  const hbHave=G.reduce((a,g)=>a+g.hb*g.ax,0);
+  const shoes=Math.max(0,hbNeed-hbHave);
+  const kLvl=p31&&p31.lvl&&p31.allOn?(pK>=100?100:pK>=75?75:50):null;
+  return {G,Q,wag,axles,per,have,need,n,base,f100,ok,vlim,vcap,d,v,vNote,vBan,sl,r,rMin,hbNeedRaw,hbNeed,hbHave,shoes,pK,compSr,p31,kLvl};
+}
+
+function render(){
+  const R=compute();
+  R.per.forEach((p,i)=>{const c=document.querySelector(`[data-out="${i}"]`);if(c)c.textContent=fmt(p)+' тс'});
+  const speed=R.ok?`${fmt(R.vlim,0)}`:(R.vBan||!(R.v>0)?'нельзя':`${R.v}`);
+  $('trainLbl').textContent=(S.num?`№ ${S.num} · `:'')+`${fmt(R.Q,0)} т · ${R.wag} ваг.`;
+  $('strip').innerHTML=[
+    ['Нажатие',R.Q?(R.ok?'хватает':'мало'):'—',R.Q?(R.ok?'ok':'bad'):''],
+    ['На 100 т',fmt(R.f100),''],
+    ['Ручные',R.Q?(R.shoes?`+${R.shoes} баш.`:'хватает'):'—',R.Q?(R.shoes?'bad':'ok'):''],
+    ['Скорость',speed==='нельзя'?speed:speed+' км/ч',R.ok||!R.Q?'':'bad']
+  ].map(([k,v,c])=>`<div class="chip ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  const groupsF=R.G.filter(g=>g.on&&g.n).map(g=>`${g.n} × ${g.ax} × ${fmt(K[g.shoe][g.mode])}`).join(' + ')||'0';
+  const p31txt=R.p31?(!R.p31.allOn?`<span class="fail">не применяется: не все автотормоза включены</span>`:R.p31.lvl?`К – ${R.kLvl}% → норма <b>${R.p31.lvl}</b>, не выше 80 км/ч`:`<span class="wn">меньше 50% — норма ${R.base}</span>`):'п. 31 не отмечен';
+  const items=[
+    ['Вес состава','Q = сумма весов групп',`Q = <b>${fmt(R.Q,0)} т</b> · вагонов ${R.wag} · осей ${R.axles}`],
+    ['Доля композиционных на среднем (п. 31)','%К = вагоны К на среднем ÷ все × 100',`${R.compSr} ÷ ${R.wag} × 100 = ${fmt(R.pK)}% · ${p31txt}`],
+    ['Сколько нужно','Нужно = Q ÷ 100 × n',`${fmt(R.Q,0)} ÷ 100 × ${fmt(R.n)} = <b>${fmt(R.need)} тс</b>`],
+    ['Сколько есть','Есть = Σ (вагоны × оси × K)',`${groupsF} = <b>${fmt(R.have)} тс</b>`],
+    ['Сравнение','Есть ≥ Нужно',`${fmt(R.have)} ${R.ok?'≥':'<'} ${fmt(R.need)} → <span class="${R.ok?'good':'fail'}">${R.ok?'хватает':'не хватает'}</span>`],
+    ['На 100 т веса','Ф₁₀₀ = Есть ÷ Q × 100',`${fmt(R.have)} ÷ ${fmt(R.Q,0)} × 100 = <b>${fmt(R.f100)} тс</b>`],
+  ];
+  if(!R.ok&&R.Q)items.push(['Снижение скорости (п. 35)','Δ = n − Ф₁₀₀; V = Vmax − 2 × Δ, вниз до кратного 5',`Δ = ${fmt(R.n)} − ${fmt(R.f100)} = ${fmt(R.d)}; V = ${fmt(R.vlim,0)} − 2 × ${fmt(R.d)} → <b>${R.v>0?R.v+' км/ч':'—'}</b>${R.vNote?`<br><span class="${R.vBan?'fail':'wn'}">${R.vNote}</span>`:''}`]);
+  items.push(['Ручные тормоза','Осей = Q ÷ 100 × r, вверх до целого',`уклон ${sl3(R.sl[0])} → r = ${fmt(R.sl[1])}${R.rMin?' → 0,6 (п. 45)':''}; ${fmt(R.Q,0)} ÷ 100 × ${fmt(R.r)} = ${fmt(R.hbNeedRaw,2)} → <b>${R.hbNeed} осей</b>; есть ${R.hbHave} → ${R.shoes?`<span class="fail">добрать ${R.shoes} баш.</span>`:'<span class="good">хватает</span>'}`]);
+  if(+S.slope>6)items.push(['Внимание','',`<span class="wn">Уклон круче 0,012: нормы ручных тормозов устанавливает владелец инфраструктуры (п. 46).</span>`]);
+  $('calc').innerHTML=items.map(([t,f,v],i)=>`<div class="f"><b>${i+1}. ${t}</b>${f?`<div class="note">${f}</div>`:''}<code>${v}</code></div>`).join('');
+
+  $('out').textContent=[
+    `Справка ВУ-45 (учебный расчёт)`,
+    `Поезд № ${S.num||'—'}`,
+    `Вес состава: ${fmt(R.Q,0)} т; вагонов ${R.wag}; осей ${R.axles}`,
+    `Требуемое нажатие: ${fmt(R.need)} тс (${fmt(R.n)} на 100 т)`,
+    `Фактическое нажатие: ${fmt(R.have)} тс (${fmt(R.f100)} на 100 т)`,
+    ...R.G.filter(g=>g.n).map(g=>`  ${g.n} ваг. · ${SHOE[g.shoe].toLowerCase()} · ${MODE[g.mode].toLowerCase()} · ${g.on?'включён':'ВЫКЛЮЧЕН'}`),
+    `Композиционные: ${R.kLvl?`К – ${R.kLvl}%`:'—'}`,
+    `Ручные тормоза: требуется ${R.hbNeed} осей, фактически ${R.hbHave}${R.shoes?`, башмаков ${R.shoes}`:''}`,
+    `Итог: ${R.ok?'обеспечен тормозами':'НЕ обеспечен тормозами'}; скорость ${speed==='нельзя'?'отправлять нельзя':speed+' км/ч'}`
+  ].join('\n');
+
+  document.querySelectorAll('#ktab td[data-k]').forEach(td=>{const[s,m]=td.dataset.k.split('-');td.classList.toggle('on',R.G.some(g=>g.n&&g.on&&g.mode===m&&g.shoe===s))});
+  document.querySelectorAll('#rtab tr[data-i]').forEach(tr=>tr.classList.toggle('on',tr.dataset.i==String(S.slope)));
+  document.querySelectorAll('.grp').forEach(el=>{const g=S.groups[+el.dataset.i];if(g)el.classList.toggle('off',!g.on)});
+  save();
+}
+
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input,select')&&!t.dataset.pushed){push();t.dataset.pushed=1}});
+document.addEventListener('focusout',e=>{delete e.target.dataset?.pushed});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f){const g=S.groups[+t.closest('.grp').dataset.i];if(!g)return;g[t.dataset.f]=t.dataset.f==='on'?t.value==='1':t.value;render();return}
+  if(['num','normc','vmax','vmin'].includes(t.id)){S[t.id]=t.value;render()}
+  if(t.id==='norm'){S.norm=t.value==='custom'?'custom':'33';if(S.norm==='custom'&&!S.normc)S.normc='33';fillTop();render()}
+  if(t.id==='slope'){S.slope=t.value;render()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='roads'||t.id==='p31'){push();S[t.id]=t.checked;render()}});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;push();S.groups.splice(+b.dataset.del,1);drawGroups();render();toast('Группа удалена')});
+$('add').onclick=()=>{push();S.groups.push({n:10,ax:4,shoe:'comp',mode:'gr',on:true,w:850,hb:2});drawGroups();render();const el=$(`g${S.groups.length-1}n`);el.scrollIntoView({block:'center'});el.focus()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h){toast('Нечего отменять');return}S=JSON.parse(h);fillTop();drawGroups();render();toast('Отменено')};
+$('sample').onclick=()=>{push();S=sample();fillTop();drawGroups();render()};
+$('clear').onclick=()=>{push();S={...S,num:'',groups:[]};fillTop();drawGroups();render();toast('Очищено — «Отменить» вернёт')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);toast('Скопировано')}catch(e){toast('Не удалось скопировать')}};
+$('share').onclick=async()=>{const text=$('out').textContent;try{if(navigator.share){await navigator.share({title:'Справка ВУ-45',text})}else{await navigator.clipboard.writeText(text);toast('Скопировано')}}catch(e){}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+fillTop();drawGroups();render();
+let v0='input';try{v0=localStorage.getItem(VKEY)||'input'}catch(e){}
+show(['input','calc','out','tab'].includes(v0)?v0:'input');
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
